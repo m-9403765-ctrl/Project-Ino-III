@@ -99,6 +99,13 @@ html,body{
 .chooseBtn:hover{border-color:var(--gold)}
 .chooseBtn.on{background:#2f7a4a;border-color:var(--leaf)}
 .qItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.quizHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stopBtn{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--chalk);background:#8a3b31;border:2px solid var(--bad);border-radius:4px;padding:5px 10px;cursor:pointer;flex-shrink:0;touch-action:manipulation}
+.stopBtn:hover{background:#a3463a}
+.eqGroup{display:grid;gap:6px}
+.eqPrev{display:flex;align-items:center;gap:12px;background:#0e2226;border:2px solid var(--line);border-radius:6px;padding:8px 12px}
+.chatBubble{background:var(--chalk);color:var(--ink);border-radius:8px;padding:10px 12px;font-weight:700;font-size:15px;line-height:1.5;position:relative}
+.chatBubble::before{content:'';position:absolute;top:-8px;left:18px;border:8px solid transparent;border-top:0;border-bottom-color:var(--chalk)}
 .delBtn{font-family:var(--fb);font-weight:800;font-size:12px;color:var(--chalk);background:#8a3b31;border:1.5px solid var(--bad);border-radius:4px;padding:4px 8px;cursor:pointer}
 @media (max-height:520px){
   #stats{font-size:11px;width:190px;padding:6px 8px}
@@ -125,6 +132,7 @@ html,body{
     <div class="topBtns">
       <button id="btnLang" class="topBtn" type="button">🌐 EN</button>
       <button id="btnSkin" class="topBtn" type="button">👕 Skin</button>
+      <button id="btnEquip" class="topBtn" type="button">🎒 Equip</button>
       <button id="btnMissions" class="topBtn" type="button">🎯 Missions</button>
       <button id="btnQuestions" class="topBtn devOnly" type="button" style="display:none">🛠 Questions</button>
       <button id="btnSheets" class="topBtn devOnly" type="button" style="display:none">📊 Sheet</button>
@@ -271,7 +279,20 @@ const I18N = {
     kMove: 'Move', kMoveV: 'WASD, arrows, or touch D-pad',
     kFarm: 'Farm', kFarmV: 'Space / USE (1 Hoe, 2 Can, 3–4 Seeds)',
     kBuild: 'Buildings', kBuildV: 'E / TALK near doors',
-    langChanged: 'Language switched to English.'
+    kEquip: 'Equipment', kEquipV: 'I or the Equip button',
+    langChanged: 'Language switched to English.',
+    equip: 'Equip', equipTitle: 'Equipment',
+    equipDesc: 'Equip or unequip your accessories. Buy new ones with coins (you have {coins}).',
+    equipBtn: 'Equip', unequipBtn: 'Unequip', buyFor: 'Buy {cost}',
+    slotHead: 'Head', slotFace: 'Face', slotBack: 'Back',
+    equippedMsg: 'Equipped {item}.', unequippedMsg: 'Unequipped {item}.', boughtMsg: 'Bought and equipped {item}!',
+    equipOpenBtn: 'Open Equipment (Hats & Accessories)',
+    stopQuiz: 'Stop', stopQuizLabel: 'Stop solving questions',
+    quizStopped: 'Quiz stopped. You answered {n} question(s), {ok} correct.',
+    quizStoppedNone: 'Quiz stopped. Come back anytime!',
+    navCrops: 'Your crops', navSoil: 'Dry soil',
+    sunriseWarp: 'Sunrise! A morning breeze carried you back to the spawn point.',
+    chatMore: 'Chat more', bye: 'Bye!'
   },
   ms: {
     day: 'Hari', coins: 'Syiling', knowledge: 'Pengetahuan', energy: 'Tenaga',
@@ -356,7 +377,20 @@ const I18N = {
     kMove: 'Gerak', kMoveV: 'WASD, anak panah, atau pad sentuh',
     kFarm: 'Ladang', kFarmV: 'Space / GUNA (1 Cangkul, 2 Penyiram, 3–4 Benih)',
     kBuild: 'Bangunan', kBuildV: 'E / CAKAP di pintu bangunan',
-    langChanged: 'Bahasa ditukar ke Bahasa Melayu.'
+    kEquip: 'Kelengkapan', kEquipV: 'I atau butang Pakai',
+    langChanged: 'Bahasa ditukar ke Bahasa Melayu.',
+    equip: 'Pakai', equipTitle: 'Kelengkapan',
+    equipDesc: 'Pakai atau tanggalkan aksesori anda. Beli yang baharu dengan syiling (anda ada {coins}).',
+    equipBtn: 'Pakai', unequipBtn: 'Tanggal', buyFor: 'Beli {cost}',
+    slotHead: 'Kepala', slotFace: 'Muka', slotBack: 'Belakang',
+    equippedMsg: '{item} dipakai.', unequippedMsg: '{item} ditanggalkan.', boughtMsg: '{item} dibeli dan dipakai!',
+    equipOpenBtn: 'Buka Kelengkapan (Topi & Aksesori)',
+    stopQuiz: 'Berhenti', stopQuizLabel: 'Berhenti menjawab soalan',
+    quizStopped: 'Kuiz dihentikan. Anda menjawab {n} soalan, {ok} betul.',
+    quizStoppedNone: 'Kuiz dihentikan. Datang lagi bila-bila masa!',
+    navCrops: 'Tanaman anda', navSoil: 'Tanah kering',
+    sunriseWarp: 'Matahari terbit! Angin pagi membawa anda kembali ke titik permulaan.',
+    chatMore: 'Sembang lagi', bye: 'Selamat tinggal!'
   }
 };
 
@@ -384,6 +418,7 @@ function applyLanguageChrome() {
   $('lblKp').textContent = tr('knowledge');
   $('lblEn').textContent = tr('energy');
   $('btnSkin').textContent = '👕 ' + tr('skin');
+  $('btnEquip').textContent = '🎒 ' + tr('equip');
   $('btnMissions').textContent = '🎯 ' + tr('missions');
   $('btnQuestions').textContent = '🛠 ' + tr('questions');
   $('btnSheets').textContent = '📊 ' + tr('sheet');
@@ -610,14 +645,109 @@ let BANK = JSON.parse(JSON.stringify(DEFAULT_BANK));
 const SKIN_TONES = ['#f1c7a0','#e0ac7d','#c68642','#8d5524','#ffe0bd'];
 const HAIR_COLS = ['#2a1a10','#5a3a1c','#111118','#7a2b1c','#c9a64a','#3b5998'];
 const SHIRT_COLS = ['#3d7ed6','#16a34a','#dc2626','#9333ea','#eab308','#ec4899','#0d9488'];
-const HATS = [
-  { id:'cap', name:{ en:'Scholar Cap', ms:'Topi Sarjana' } },
-  { id:'straw', name:{ en:'Straw Hat', ms:'Topi Jerami' } },
-  { id:'songkok', name:{ en:'Songkok', ms:'Songkok' } },
-  { id:'crown', name:{ en:'Crown', ms:'Mahkota' } },
-  { id:'none', name:{ en:'No Hat', ms:'Tiada Topi' } }
+const defaultSkin = () => ({ skin:'#f1c7a0', hair:'#2a1a10', shirt:'#3d7ed6', hat:'cap', face:'none', back:'backpack', style:'short' });
+
+/* ---------- Equipment (Equip / Unequip) ---------- */
+const EQUIP_SLOTS = [
+  { slot:'head', field:'hat', label:'slotHead' },
+  { slot:'face', field:'face', label:'slotFace' },
+  { slot:'back', field:'back', label:'slotBack' }
 ];
-const defaultSkin = () => ({ skin:'#f1c7a0', hair:'#2a1a10', shirt:'#3d7ed6', hat:'cap', style:'short' });
+const EQUIP_ITEMS = [
+  { id:'cap', slot:'head', cost:0, name:{ en:'Scholar Cap', ms:'Topi Sarjana' } },
+  { id:'straw', slot:'head', cost:0, name:{ en:'Straw Hat', ms:'Topi Jerami' } },
+  { id:'songkok', slot:'head', cost:25, name:{ en:'Songkok', ms:'Songkok' } },
+  { id:'crown', slot:'head', cost:120, name:{ en:'Crown', ms:'Mahkota' } },
+  { id:'glasses', slot:'face', cost:20, name:{ en:'Round Glasses', ms:'Cermin Mata Bulat' } },
+  { id:'shades', slot:'face', cost:40, name:{ en:'Cool Shades', ms:'Cermin Mata Hitam' } },
+  { id:'backpack', slot:'back', cost:0, name:{ en:'School Backpack', ms:'Beg Sekolah' } },
+  { id:'cape', slot:'back', cost:80, name:{ en:'Hero Cape', ms:'Jubah Wira' } }
+];
+const DEFAULT_OWNED = EQUIP_ITEMS.filter(i => i.cost === 0).map(i => i.id);
+
+/* ---------- NPC Small Talk (weather, quotes, chit-chat) ---------- */
+const STUDENT_NAMES = ['Aisyah','Harith','Mei Ling','Arjun','Nadia','Adam','Sofia','Hafiz','Siti','Kumar','Wei Jie','Farah'];
+const SMALL_TALK = {
+  en: {
+    sun: [
+      'What a lovely sunny day! Perfect weather for farming.',
+      "The sky is so blue today. Isn't it beautiful?",
+      'Such a nice breeze today. I really love this weather!',
+      "The sun is shining bright. Don't forget to drink water!"
+    ],
+    rain: [
+      'I love the sound of rain. Your crops must be so happy!',
+      'Rainy days are cozy. Great weather for reading at the library.',
+      'Look at all these puddles! Lovely rain today, right?'
+    ],
+    night: [
+      'The stars are beautiful tonight.',
+      "It's getting late. The moon looks amazing, doesn't it?",
+      'Such a calm, cool night. Sleep well later!'
+    ],
+    quotes: [
+      '"Education is the most powerful weapon which you can use to change the world." — Nelson Mandela',
+      '"It always seems impossible until it is done." — Nelson Mandela',
+      '"Live as if you were to die tomorrow. Learn as if you were to live forever." — Mahatma Gandhi',
+      '"Imagination is more important than knowledge." — Albert Einstein',
+      '"The beautiful thing about learning is that no one can take it away from you." — B.B. King',
+      '"Believe you can and you are halfway there." — Theodore Roosevelt',
+      '"The expert in anything was once a beginner." — Helen Hayes'
+    ],
+    misc: [
+      'Your outfit looks great today!',
+      'I just finished my homework. Feels so good!',
+      "Have you visited the STEM Library yet? It's my favourite place.",
+      'Nasi lemak for breakfast is the best, right?'
+    ]
+  },
+  ms: {
+    sun: [
+      'Cantiknya hari yang cerah ini! Cuaca sesuai untuk berkebun.',
+      'Langit sangat biru hari ini. Cantik, kan?',
+      'Angin sepoi-sepoi bahasa hari ini. Saya suka cuaca begini!',
+      'Matahari bersinar terang. Jangan lupa minum air!'
+    ],
+    rain: [
+      'Saya suka bunyi hujan. Mesti tanaman anda gembira!',
+      'Hari hujan memang nyaman. Sesuai untuk membaca di perpustakaan.',
+      'Banyaknya lopak air! Hujan yang menyegarkan hari ini, kan?'
+    ],
+    night: [
+      'Bintang-bintang sangat cantik malam ini.',
+      'Sudah lewat malam. Bulan nampak sangat indah, kan?',
+      'Malam yang tenang dan sejuk. Tidur nyenyak nanti!'
+    ],
+    quotes: [
+      '"Pendidikan ialah senjata paling berkuasa untuk mengubah dunia." — Nelson Mandela',
+      '"Sesuatu itu sentiasa nampak mustahil sehingga ia berjaya dilakukan." — Nelson Mandela',
+      '"Hiduplah seolah-olah anda akan mati esok. Belajarlah seolah-olah anda akan hidup selamanya." — Mahatma Gandhi',
+      '"Imaginasi lebih penting daripada pengetahuan." — Albert Einstein',
+      '"Perkara indah tentang belajar ialah tiada siapa boleh merampasnya daripada anda." — B.B. King',
+      '"Percaya anda boleh, dan anda sudah separuh jalan." — Theodore Roosevelt',
+      '"Pakar dalam apa-apa bidang pernah menjadi seorang pemula." — Helen Hayes'
+    ],
+    misc: [
+      'Pakaian anda nampak hebat hari ini!',
+      'Saya baru siap kerja rumah. Leganya!',
+      'Sudah pergi ke Perpustakaan STEM? Itu tempat kegemaran saya.',
+      'Nasi lemak untuk sarapan memang terbaik, kan?'
+    ]
+  }
+};
+function randomSmallTalk() {
+  const L = SMALL_TALK[LANG] || SMALL_TALK.en;
+  const pick = arr => arr[Math.random() * arr.length | 0];
+  const r = Math.random();
+  if (r < .35) {
+    const h = S.min / 60;
+    if (S.rain) return pick(L.rain);
+    if (h < 7 || h >= 19) return pick(L.night);
+    return pick(L.sun);
+  }
+  if (r < .7) return pick(L.quotes);
+  return pick(L.misc.concat(FACTS[LANG] || FACTS.en));
+}
 
 /* ---------- Missions System (Bilingual Built-in + Custom Creator) ---------- */
 const defaultMissions = () => [
@@ -699,14 +829,17 @@ for (const b of BLD) {
 }
 
 /* ---------- State ---------- */
+const SPAWN_X = (HUBX + .5) * TS, SPAWN_Y = 68.5 * TS;
+const SUNRISE_MIN = 420, SUNRISE_WARP_CHANCE = .5;
 const defaults = () => ({
   playerName: '',
   skin: defaultSkin(),
+  owned: DEFAULT_OWNED.slice(),
   sheetUrl: '',
   day: 1, min: 360, coins: 30, kp: 0, level: 1, energy: 100,
   seeds: { math:4, science:4 },
   fruits: { math:0, science:0 },
-  crops: {}, tool: 0, px: (HUBX + .5) * TS, py: 68.5 * TS, dir: 'd', streak: 0, rain: false,
+  crops: {}, tool: 0, px: SPAWN_X, py: SPAWN_Y, dir: 'd', streak: 0, rain: false,
   prog: { harvest:0, math_ok:0, sci_ok:0, water:0 },
   activeMissionId: 'm1',
   missions: defaultMissions()
@@ -717,12 +850,13 @@ const KEY = 'scholars-acre-y4-v1';
 const DV = { u:[0,-1], d:[0,1], l:[-1,0], r:[1,0] };
 const NPCS = [], FX = [];
 let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
+let navTarget = null, navT = 0, lastMin = 0, sunrisePending = false;
 const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
 const cam = { x:0, y:0 };
 
 /* ---------- Safe Utilities (No nested quote tokens) ---------- */
 function escapeHtml(s) {
-  const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': ''' };
+  const map = { '\x26': '&amp;', '\x3c': '&lt;', '\x3e': '&gt;', '\x22': '&quot;', '\x27': '&#39;' };
   return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
 }
 function shuffle(a) {
@@ -905,10 +1039,26 @@ function newDay(forced) {
   S.day++; S.min = 360; S.streak = 0; S.rain = Math.random() < .2;
   S.energy = maxEn() * (forced ? .65 : 1);
   if (S.rain) for (const k in S.crops) wet[k] = 1;
-  S.px = (HUBX + .5) * TS; S.py = 68.5 * TS; S.dir = 'd';
+  S.px = SPAWN_X; S.py = SPAWN_Y; S.dir = 'd';
   fade = 1.4;
   save(); refresh();
   toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
+}
+function warpToSpawn() {
+  S.px = SPAWN_X; S.py = SPAWN_Y; S.dir = 'd';
+  fade = 1.2;
+  snapCam();
+  beep(520, .1, 'sine', .04); setTimeout(() => beep(780, .14, 'sine', .04), 110);
+  save(); refresh();
+  toast(tr('sunriseWarp'), 4200);
+}
+function checkSunrise() {
+  if (lastMin < SUNRISE_MIN && S.min >= SUNRISE_MIN) sunrisePending = true;
+  lastMin = S.min;
+  if (sunrisePending && !modalOpen) {
+    sunrisePending = false;
+    if (Math.random() < SUNRISE_WARP_CHANCE) warpToSpawn();
+  }
 }
 function save() {
   try {
@@ -931,6 +1081,9 @@ function applySave(d) {
   S.fruits = Object.assign(defaults().fruits, d.S.fruits);
   S.skin = Object.assign(defaultSkin(), d.S.skin);
   S.prog = Object.assign(defaults().prog, d.S.prog);
+  const ownedSet = new Set(DEFAULT_OWNED.concat(Array.isArray(d.S.owned) ? d.S.owned : []));
+  for (const { field } of EQUIP_SLOTS) if (S.skin[field] && S.skin[field] !== 'none') ownedSet.add(S.skin[field]);
+  S.owned = [...ownedSet].filter(id => EQUIP_ITEMS.some(i => i.id === id));
   if (Array.isArray(d.S.missions) && d.S.missions.length) S.missions = d.S.missions;
   if (!S.activeMissionId && S.missions[0]) S.activeMissionId = S.missions[0].id;
   if (d.customBank && Array.isArray(d.customBank.math) && Array.isArray(d.customBank.science)) {
@@ -991,29 +1144,55 @@ function useTool() {
 }
 
 /* ---------- Buildings & menus ---------- */
+function buildingDist(b) {
+  const x0 = b.x * TS, y0 = b.y * TS, x1 = (b.x + b.w) * TS, y1 = (b.y + b.h) * TS;
+  const qx = Math.max(x0, Math.min(S.px, x1)), qy = Math.max(y0, Math.min(S.py, y1));
+  return Math.hypot(S.px - qx, S.py - qy);
+}
 function nearBuilding() {
   let best = null, bd = 1e9;
   for (const b of BLD) {
-    const x0 = b.x * TS, y0 = b.y * TS, x1 = (b.x + b.w) * TS, y1 = (b.y + b.h) * TS;
-    const qx = Math.max(x0, Math.min(S.px, x1)), qy = Math.max(y0, Math.min(S.py, y1));
-    const d = Math.hypot(S.px - qx, S.py - qy);
+    const d = buildingDist(b);
     if (d < TS * 1.7 && d < bd) { bd = d; best = b; }
   }
   return best;
 }
+function nearestNpc() {
+  let best = null, bd = TS * 1.6;
+  for (const n of NPCS) {
+    const d = Math.hypot(n.x - S.px, n.y - S.py);
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best ? { n:best, d:bd } : null;
+}
 function interact() {
   if (!started || modalOpen) return;
-  const b = nearBuilding();
-  if (b) { beep(500, .06); openBuilding(b); return; }
-  for (const n of NPCS) {
-    if (Math.hypot(n.x - S.px, n.y - S.py) < TS * 1.6) {
-      const fList = FACTS[LANG] || FACTS.en;
-      let m = tr('classmate') + ': ' + fList[Math.random() * fList.length | 0];
-      if (Math.random() < .2) { S.coins += 3; m += ` (+3 ${tr('coins').toLowerCase()})`; refresh(); }
-      toast(m, 4200); return;
-    }
+  const b = nearBuilding(), npc = nearestNpc();
+  if (npc && (!b || npc.d < buildingDist(b))) {
+    beep(620, .05, 'sine', .04);
+    let bonus = 0;
+    if (Math.random() < .2) { bonus = 3; S.coins += bonus; refresh(); }
+    openNpcChat(npc.n, bonus);
+    return;
   }
+  if (b) { beep(500, .06); openBuilding(b); return; }
   toast(tr('interactHint'));
+}
+function faceNpcToPlayer(n) {
+  const dx = S.px - n.x, dy = S.py - n.y;
+  n.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd');
+  n.dx = n.dy = 0;
+  n.t = 4;
+}
+function openNpcChat(n, bonus) {
+  faceNpcToPlayer(n);
+  const bonusLine = bonus ? `<p class="tag">+${bonus} ${escapeHtml(tr('coins').toLowerCase())} 🪙</p>` : '';
+  openModal(`<h2>${escapeHtml(n.name)}</h2>
+    <p class="tag">${escapeHtml(tr('classmate'))}</p>
+    <div class="chatBubble">${escapeHtml(randomSmallTalk())}</div>${bonusLine}`, [
+    { t:tr('chatMore'), cls:'go', fn:() => { beep(620, .05, 'sine', .04); openNpcChat(n, 0); } },
+    { t:tr('bye'), fn:closeModal }
+  ], { key: e => { if (e.key === 'Enter' || e.key.toLowerCase() === 'e') openNpcChat(n, 0); } });
 }
 function openBuilding(b) {
   if (b.kind === 'home') openHome();
@@ -1263,7 +1442,6 @@ $('btnQuestions').addEventListener('click', () => { if (started) openDevQuestion
 function openSkinModal() {
   const sk = S.skin;
   const sw = (arr, cur, attr) => arr.map(c => `<button type="button" class="swBtn ${c === cur ? 'on' : ''}" data-${attr}="${c}" style="background:${c}"></button>`).join('');
-  const hats = HATS.map(h => `<button type="button" class="pillOpt ${h.id === sk.hat ? 'on' : ''}" data-hat="${h.id}">${escapeHtml(sText(h.name))}</button>`).join('');
   const styles = ['short', 'long'].map(st => `<button type="button" class="pillOpt ${st === sk.style ? 'on' : ''}" data-style="${st}">${escapeHtml(st === 'short' ? tr('shortHair') : tr('longHair'))}</button>`).join('');
 
   openModal(`<h2>${escapeHtml(tr('skinTitle'))}</h2>
@@ -1279,26 +1457,92 @@ function openSkinModal() {
       </div>
     </div>
     <div><span class="tag">${escapeHtml(tr('hairStyle'))}</span><div class="swatchRow">${styles}</div></div>
-    <div><span class="tag">${escapeHtml(tr('hatLabel'))}</span><div class="swatchRow">${hats}</div></div>`, [
+`, [
+    { t:tr('equipOpenBtn'), fn:() => { save(); openEquipModal(); } },
     { t:tr('saveSkinBtn'), cls:'go', fn:() => { save(); closeModal(); toast(tr('skinSaved')); } }
   ], { noFocus:true });
 
-  const pc = $('skinPrev');
-  if (pc) {
-    const g = pc.getContext('2d');
-    g.clearRect(0, 0, 96, 110);
-    g.save(); g.scale(2.2, 2.2);
-    drawHeroSprite(g, 22, 44, 'd', false, performance.now(), S.skin);
-    g.restore();
-  }
+  drawPreview($('skinPrev'), 96, 110, 2.2, 22, 44);
 
   $('card').querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => { S.skin.skin = b.dataset.skin; openSkinModal(); }));
   $('card').querySelectorAll('[data-hair]').forEach(b => b.addEventListener('click', () => { S.skin.hair = b.dataset.hair; openSkinModal(); }));
   $('card').querySelectorAll('[data-shirt]').forEach(b => b.addEventListener('click', () => { S.skin.shirt = b.dataset.shirt; openSkinModal(); }));
-  $('card').querySelectorAll('[data-hat]').forEach(b => b.addEventListener('click', () => { S.skin.hat = b.dataset.hat; openSkinModal(); }));
   $('card').querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { S.skin.style = b.dataset.style; openSkinModal(); }));
 }
 $('btnSkin').addEventListener('click', () => { if (started) openSkinModal(); });
+
+function drawPreview(canvas, w, h, scale, x, y) {
+  if (!canvas) return;
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  g.save(); g.scale(scale, scale);
+  drawHeroSprite(g, x, y, 'd', false, performance.now(), S.skin);
+  g.restore();
+}
+function openEquipModal() {
+  const groups = EQUIP_SLOTS.map(({ slot, field, label }) => {
+    const rows = EQUIP_ITEMS.filter(i => i.slot === slot).map(item => {
+      const owned = S.owned.includes(item.id);
+      const equipped = S.skin[field] === item.id;
+      let action;
+      if (!owned) {
+        const off = S.coins < item.cost;
+        action = `<button type="button" class="chooseBtn" data-buy="${item.id}" ${off ? 'disabled style="opacity:.5;cursor:default"' : ''}>${escapeHtml(tr('buyFor', { cost: item.cost + ' 🪙' }))}</button>`;
+      } else if (equipped) {
+        action = `<button type="button" class="chooseBtn on" data-unequip="${item.id}">${escapeHtml(tr('unequipBtn'))}</button>`;
+      } else {
+        action = `<button type="button" class="chooseBtn" data-equip="${item.id}">${escapeHtml(tr('equipBtn'))}</button>`;
+      }
+      return `<div class="mItem ${equipped ? 'activeMission' : ''}">
+        <div style="flex:1;min-width:0;font-weight:800">${equipped ? '✅ ' : ''}${escapeHtml(sText(item.name))}</div>
+        ${action}
+      </div>`;
+    }).join('');
+    return `<div class="eqGroup"><span class="tag">${escapeHtml(tr(label))}</span>${rows}</div>`;
+  }).join('');
+
+  openModal(`<h2>${escapeHtml(tr('equipTitle'))}</h2>
+    <div class="eqPrev">
+      <canvas id="eqPrev" width="70" height="90" style="image-rendering:pixelated"></canvas>
+      <p>${escapeHtml(tr('equipDesc', { coins: Math.floor(S.coins) }))}</p>
+    </div>
+    ${groups}`, [
+    { t:tr('done'), cls:'go', fn:() => { save(); closeModal(); } }
+  ], { noFocus:true });
+
+  drawPreview($('eqPrev'), 70, 90, 1.7, 20, 48);
+
+  const card = $('card');
+  const findItem = id => EQUIP_ITEMS.find(i => i.id === id);
+  const fieldOf = item => EQUIP_SLOTS.find(s => s.slot === item.slot).field;
+  card.querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => {
+    const item = findItem(b.dataset.equip);
+    if (!item || !S.owned.includes(item.id)) return;
+    S.skin[fieldOf(item)] = item.id;
+    beep(560, .06); save();
+    toast(tr('equippedMsg', { item: sText(item.name) }));
+    openEquipModal();
+  }));
+  card.querySelectorAll('[data-unequip]').forEach(b => b.addEventListener('click', () => {
+    const item = findItem(b.dataset.unequip);
+    if (!item) return;
+    S.skin[fieldOf(item)] = 'none';
+    beep(340, .06); save();
+    toast(tr('unequippedMsg', { item: sText(item.name) }));
+    openEquipModal();
+  }));
+  card.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+    const item = findItem(b.dataset.buy);
+    if (!item || S.owned.includes(item.id) || S.coins < item.cost) return;
+    S.coins -= item.cost;
+    S.owned.push(item.id);
+    S.skin[fieldOf(item)] = item.id;
+    beep(880, .12); refresh(); save();
+    toast(tr('boughtMsg', { item: sText(item.name) }));
+    openEquipModal();
+  }));
+}
+$('btnEquip').addEventListener('click', () => { if (started) openEquipModal(); });
 
 /* ---------- Google Sheets CSV Sync (Developer Mode) ---------- */
 function parseCSVRow(row) {
@@ -1410,14 +1654,27 @@ function pickQ(key) {
   const tipText = sText(rawItem.tip || '');
   return { ...rawItem, subj, qText, opts:shuffle(rawOpts), ansText, expText, tipText };
 }
-function startQuiz(key) {
+let quizSession = { n:0, ok:0 };
+function stopQuiz() {
+  closeModal();
+  beep(260, .08, 'triangle');
+  toast(quizSession.n
+    ? tr('quizStopped', { n: quizSession.n, ok: quizSession.ok })
+    : tr('quizStoppedNone'), 3600);
+  quizSession = { n:0, ok:0 };
+}
+function startQuiz(key, cont) {
+  if (!cont) quizSession = { n:0, ok:0 };
   const Q = pickQ(key);
   const isMath = Q.subj === 'math';
   const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
   let unlocked = !isMath;
   let done = false;
 
-  let html = `<h2>${escapeHtml(lab)}</h2>
+  let html = `<div class="quizHead">
+      <h2>${escapeHtml(lab)}</h2>
+      <button type="button" id="quizStop" class="stopBtn" aria-label="${escapeHtml(tr('stopQuizLabel'))}" title="${escapeHtml(tr('stopQuizLabel'))} (Esc)">⏹ ${escapeHtml(tr('stopQuiz'))}</button>
+    </div>
     <p class="tag">${escapeHtml(tr('student'))}: ${escapeHtml(S.playerName)} · ${escapeHtml(tr('streak'))}: ${S.streak}</p>
     <div class="q">${escapeHtml(Q.qText)}</div>`;
 
@@ -1449,12 +1706,13 @@ function startQuiz(key) {
   openModal(html, btns, {
     noFocus: true,
     key: e => {
-      if (done && e.key === 'Enter') { startQuiz(key); return; }
+      if (done && e.key === 'Enter') { startQuiz(key, true); return; }
       if (!unlocked) return;
       const n = +e.key;
       if (n >= 1 && n <= Q.opts.length && !done) answer(n - 1);
     }
   });
+  $('quizStop').addEventListener('click', stopQuiz);
 
   if (isMath) {
     const wInp = $('workInp'), wBox = $('workBox'), uBtn = $('unlockBtn'), wStat = $('workStatus');
@@ -1503,6 +1761,8 @@ function startQuiz(key) {
       else if (j === i) b.classList.add('no');
     });
     let msg;
+    quizSession.n++;
+    if (ok) quizSession.ok++;
     if (ok) {
       const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
       S.coins += gain; S.kp++; S.streak++;
@@ -1523,8 +1783,8 @@ function startQuiz(key) {
     p.textContent = msg;
     c.insertBefore(p, c.querySelector('.btns'));
     const w = document.createElement('div'); w.className = 'btns';
-    const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go'; nx.textContent = tr('nextQBtn'); nx.addEventListener('click', () => startQuiz(key));
-    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = tr('done'); dn.addEventListener('click', closeModal);
+    const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go'; nx.textContent = tr('nextQBtn'); nx.addEventListener('click', () => startQuiz(key, true));
+    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = tr('done'); dn.addEventListener('click', stopQuiz);
     w.appendChild(nx); w.appendChild(dn); c.appendChild(w); nx.focus({ preventScroll:true });
   }
 }
@@ -1538,7 +1798,8 @@ function spawnStudents() {
     const tx = sc.dx + Math.round((Math.random() * 2 - 1) * 7), ty = sc.dy + Math.floor(Math.random() * 8);
     if (blockedTile(tx, ty) || tiles[ty * W + tx] === T.SOIL) continue;
     const x = (tx + .5) * TS, y = (ty + .5) * TS;
-    NPCS.push({ x, y, hx:x, hy:y, dx:0, dy:0, t:Math.random() * 2, dir:'d', skin:{ skin:'#f1c7a0', shirt:SHIRTS[Math.random() * SHIRTS.length | 0], hair:HAIRS[Math.random() * HAIRS.length | 0], hat:'none', style:'short' } });
+    const name = STUDENT_NAMES[NPCS.length % STUDENT_NAMES.length] + (NPCS.length >= STUDENT_NAMES.length ? ' ' + (Math.floor(NPCS.length / STUDENT_NAMES.length) + 1) : '');
+    NPCS.push({ x, y, hx:x, hy:y, dx:0, dy:0, t:Math.random() * 2, dir:'d', name, skin:{ skin:SKIN_TONES[Math.random() * SKIN_TONES.length | 0], shirt:SHIRTS[Math.random() * SHIRTS.length | 0], hair:HAIRS[Math.random() * HAIRS.length | 0], hat:'none', face:'none', back:'backpack', style:Math.random() < .5 ? 'short' : 'long' } });
   }
 }
 function updateNPC(n, dt) {
@@ -1570,6 +1831,10 @@ function drawMini(t) {
   for (const b of BLD) { mmx.fillStyle = b.col; mmx.fillRect(b.x, b.y, b.w, b.h); mmx.strokeStyle = '#fff'; mmx.lineWidth = 1; mmx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); }
   mmx.strokeStyle = 'rgba(255,255,255,.75)'; mmx.lineWidth = 1; mmx.strokeRect(cam.x / TS, cam.y / TS, vw / Z / TS, vh / Z / TS);
   const bl = Math.floor(t / 350) % 2 === 0;
+  if (navTarget && started) {
+    mmx.fillStyle = '#10262a'; mmx.fillRect(navTarget.x / TS - 4, navTarget.y / TS - 4, 8, 8);
+    mmx.fillStyle = '#f4c24f'; mmx.fillRect(navTarget.x / TS - 3, navTarget.y / TS - 3, 6, 6);
+  }
   mmx.fillStyle = '#111'; mmx.fillRect(S.px / TS - 3, S.py / TS - 3, 6, 6);
   mmx.fillStyle = bl ? '#fff' : '#f4c24f'; mmx.fillRect(S.px / TS - 2, S.py / TS - 2, 4, 4);
 }
@@ -1653,16 +1918,39 @@ function drawTree(x, y) {
 function drawHeroSprite(g, x, y, dir, walk, t, sk, label) {
   const bob = walk ? Math.sin(t / 90) * 1.4 : 0, lg = walk ? Math.sin(t / 90) * 3 : 0;
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 1, 9, 4, 0, 0, 7); g.fill();
+  const capeCol = '#b91c1c', capeDark = '#7f1d1d';
+  if (sk.back === 'cape' && dir !== 'u') {
+    g.fillStyle = capeDark;
+    if (dir === 'd') g.fillRect(x - 9, y - 20 + bob, 18, 16);
+    else g.fillRect(x + (dir === 'l' ? 2 : -10), y - 20 + bob, 8, 18);
+  }
   g.fillStyle = '#35405a'; g.fillRect(x - 5, y - 8, 4, 8 + lg * .3); g.fillRect(x + 1, y - 8, 4, 8 - lg * .3);
   g.fillStyle = sk.shirt; g.fillRect(x - 7, y - 20 + bob, 14, 13);
-  if (dir === 'u') { g.fillStyle = '#8a5a33'; g.fillRect(x - 6, y - 19 + bob, 12, 10); }
-  else if (dir === 'l' || dir === 'r') { g.fillStyle = '#8a5a33'; g.fillRect(x + (dir === 'l' ? 3 : -8), y - 18 + bob, 5, 9); }
+  if (sk.back === 'backpack') {
+    g.fillStyle = '#8a5a33';
+    if (dir === 'u') g.fillRect(x - 6, y - 19 + bob, 12, 10);
+    else if (dir === 'l' || dir === 'r') g.fillRect(x + (dir === 'l' ? 3 : -8), y - 18 + bob, 5, 9);
+    else { g.fillRect(x - 5, y - 20 + bob, 2, 9); g.fillRect(x + 3, y - 20 + bob, 2, 9); }
+  } else if (sk.back === 'cape' && dir === 'u') {
+    g.fillStyle = capeCol; g.fillRect(x - 8, y - 21 + bob, 16, 18);
+    g.fillStyle = capeDark; g.fillRect(x - 8, y - 5 + bob, 16, 2);
+  }
   g.fillStyle = sk.shirt; g.fillRect(x - 9, y - 19 + bob, 3, 9); g.fillRect(x + 6, y - 19 + bob, 3, 9);
   g.fillStyle = sk.skin; g.beginPath(); g.arc(x, y - 26 + bob, 7, 0, 7); g.fill();
   g.fillStyle = sk.hair; g.beginPath(); g.arc(x, y - 28 + bob, 7, Math.PI, 0); g.fill();
   if (sk.style === 'long') { g.fillRect(x - 7, y - 28 + bob, 3, 10); g.fillRect(x + 4, y - 28 + bob, 3, 10); }
   if (dir === 'u') g.fillRect(x - 7, y - 28 + bob, 14, 6);
   if (dir !== 'u') { g.fillStyle = '#222'; const ex = dir === 'r' ? 1 : -3; g.fillRect(x + ex, y - 26 + bob, 2, 2); if (dir === 'd') g.fillRect(x + 1, y - 26 + bob, 2, 2); }
+  if (dir !== 'u' && sk.face === 'glasses') {
+    g.strokeStyle = '#1b1b24'; g.lineWidth = 1;
+    if (dir === 'd') { g.strokeRect(x - 4.5, y - 27.5 + bob, 4, 4); g.strokeRect(x + .5, y - 27.5 + bob, 4, 4); }
+    else g.strokeRect(x + (dir === 'r' ? -.5 : -4.5), y - 27.5 + bob, 5, 4);
+  } else if (dir !== 'u' && sk.face === 'shades') {
+    g.fillStyle = '#0b1b1e';
+    if (dir === 'd') { g.fillRect(x - 5, y - 27 + bob, 10, 3); }
+    else g.fillRect(x + (dir === 'r' ? 0 : -5), y - 27 + bob, 5, 3);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x + (dir === 'l' ? -4 : 1), y - 27 + bob, 1, 1);
+  }
   if (sk.hat === 'cap') {
     g.fillStyle = '#1b1b24'; g.beginPath(); g.moveTo(x - 10, y - 34 + bob); g.lineTo(x, y - 38 + bob); g.lineTo(x + 10, y - 34 + bob); g.lineTo(x, y - 30 + bob); g.closePath(); g.fill();
     g.fillRect(x - 5, y - 34 + bob, 10, 4); g.fillStyle = '#f4c24f'; g.fillRect(x + 8, y - 34 + bob, 2, 7);
@@ -1706,6 +1994,63 @@ function drawBuilding(b, t) {
   const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3); cx.fillStyle = '#f4c24f'; cx.fillRect(dx + TS - 10, y + h - TS * .5, 3, 3);
   if (nearB === b && !modalOpen) { const by = y + h - TS - 12 + Math.sin(t / 200) * 2; cx.fillStyle = '#f4efe0'; cx.beginPath(); cx.arc(dx + 16, by, 10, 0, 7); cx.fill(); cx.strokeStyle = '#10262a'; cx.lineWidth = 2; cx.stroke(); cx.fillStyle = '#10262a'; cx.font = '800 13px Nunito,sans-serif'; cx.fillText('E', dx + 16, by + 1); }
 }
+/* ---------- Quest Navigation Arrow ---------- */
+function buildingTarget(id) {
+  const b = BLD.find(x => x.id === id);
+  return b ? { x:(b.dx + .5) * TS, y:(b.dy + .5) * TS, label:sText(b.name) } : null;
+}
+function nearestTileTarget(keys, label) {
+  let best = null, bd = Infinity;
+  for (const k of keys) {
+    const tx = k % W, ty = (k / W) | 0, x = (tx + .5) * TS, y = (ty + .5) * TS;
+    const d = Math.hypot(x - S.px, y - S.py);
+    if (d < bd) { bd = d; best = { x, y, label }; }
+  }
+  return best;
+}
+function computeNavTarget() {
+  const m = getTrackedMission();
+  if (!m || m.done) return null;
+  if (m.type === 'math_ok') return buildingTarget('math');
+  if (m.type === 'sci_ok') return buildingTarget('science');
+  if (m.type === 'harvest') {
+    const all = Object.keys(S.crops).map(Number);
+    const ripe = all.filter(k => stageOf(S.crops[k]) === 3);
+    return nearestTileTarget(ripe.length ? ripe : all, tr('navCrops')) || buildingTarget('home');
+  }
+  if (m.type === 'water') {
+    const dry = [];
+    for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL && !wet[i]) dry.push(i);
+    return nearestTileTarget(dry, tr('navSoil')) || buildingTarget('home');
+  }
+  return buildingTarget('questboard');
+}
+function drawNavArrow(t) {
+  const n = navTarget;
+  if (!n || !started || modalOpen) return;
+  const cxp = S.px, cyp = S.py - 18, dx = n.x - cxp, dy = n.y - cyp, dist = Math.hypot(dx, dy);
+  const pulse = Math.sin(t / 220);
+  if (dist > TS * 1.5) {
+    const a = Math.atan2(dy, dx), r = 50 + pulse * 3;
+    cx.save();
+    cx.translate(cxp + Math.cos(a) * r, cyp + Math.sin(a) * r);
+    cx.rotate(a);
+    cx.beginPath(); cx.moveTo(13, 0); cx.lineTo(-7, -9); cx.lineTo(-3, 0); cx.lineTo(-7, 9); cx.closePath();
+    cx.lineWidth = 3; cx.strokeStyle = '#10262a'; cx.stroke();
+    cx.fillStyle = '#f4c24f'; cx.fill();
+    cx.restore();
+    const lx = cxp + Math.cos(a) * 78, ly = cyp + Math.sin(a) * 78;
+    const txt = `${n.label} · ${Math.round(dist / TS)}m`;
+    cx.font = '800 11px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.lineWidth = 3; cx.strokeStyle = '#10262a'; cx.strokeText(txt, lx, ly);
+    cx.fillStyle = '#f4c24f'; cx.fillText(txt, lx, ly);
+    cx.textBaseline = 'alphabetic';
+  }
+  const my = n.y - 34 + pulse * 4;
+  cx.beginPath(); cx.moveTo(n.x - 8, my - 8); cx.lineTo(n.x + 8, my - 8); cx.lineTo(n.x, my + 2); cx.closePath();
+  cx.lineWidth = 3; cx.strokeStyle = '#10262a'; cx.stroke();
+  cx.fillStyle = '#f4c24f'; cx.fill();
+}
 function darkness() { const h = S.min / 60; let a = 0; if (h < 7) a = .38 * (7 - h); else if (h >= 17.5) a = Math.min(.62, (h - 17.5) / 4.5 * .62); if (S.rain) a += .1; return Math.min(.7, a); }
 function render(t) {
   cx.setTransform(dpr * Z, 0, 0, dpr * Z, 0, 0);
@@ -1722,6 +2067,7 @@ function render(t) {
   const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
   spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName) });
   spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
+  drawNavArrow(t);
   cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
   for (const f of FX) { cx.globalAlpha = Math.min(1, f.t * 2); cx.strokeText(f.txt, f.x, f.y); cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
   cx.globalAlpha = 1; cx.restore();
@@ -1753,7 +2099,12 @@ function loop(ts) {
     if (useHeld) { useCd -= dt; if (useCd <= 0) { useTool(); useCd = .28; } }
     nearB = nearBuilding();
   } else nearB = null;
-  if (started) for (const n of NPCS) updateNPC(n, dt);
+  if (started) {
+    checkSunrise();
+    navT -= dt;
+    if (navT <= 0) { navT = .25; navTarget = computeNavTarget(); }
+    for (const n of NPCS) updateNPC(n, dt);
+  }
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t -= dt; f.y -= 22 * dt; if (f.t <= 0) FX.splice(i, 1); }
   if (fade > 0) fade -= dt * .9;
   const k = 1 - Math.exp(-9 * dt), tx = S.px - vw / Z / 2, ty = S.py - vh / Z / 2;
@@ -1770,7 +2121,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'f' && !e.repeat && !modalOpen) { toggleFS(); return; }
   if (modalOpen) {
-    if (k === 'escape') { closeModal(); return; }
+    if (k === 'escape') { if ($('quizStop')) stopQuiz(); else closeModal(); return; }
     if (keyHook) keyHook(e);
     return;
   }
@@ -1780,6 +2131,7 @@ addEventListener('keydown', e => {
   else if (k === ' ' || k === 'enter') { if (!e.repeat) { useTool(); useCd = .28; } useHeld = true; }
   else if (k === 'e' && !e.repeat) interact();
   else if (k === 'm' && !e.repeat) openBigMap();
+  else if (k === 'i' && !e.repeat) openEquipModal();
   else if (k >= '1' && k <= '4') selectSlot(+k - 1);
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
@@ -1802,7 +2154,8 @@ function begin(saved, nameOverride) {
     toast(tr('enterNameAlert'));
     return;
   }
-  started = true; spawnStudents(); snapCam(); refresh(); save(); closeModal();
+  started = true; lastMin = S.min; sunrisePending = false; navT = 0;
+  spawnStudents(); snapCam(); refresh(); save(); closeModal();
   toast(tr('welcomeToast', { name: S.playerName }), 5000);
 }
 
@@ -1853,6 +2206,7 @@ function intro() {
       <b>${escapeHtml(tr('kMove'))}</b><span>${escapeHtml(tr('kMoveV'))}</span>
       <b>${escapeHtml(tr('kFarm'))}</b><span>${escapeHtml(tr('kFarmV'))}</span>
       <b>${escapeHtml(tr('kBuild'))}</b><span>${escapeHtml(tr('kBuildV'))}</span>
+      <b>${escapeHtml(tr('kEquip'))}</b><span>${escapeHtml(tr('kEquipV'))}</span>
     </div>`,
     btns,
     {
