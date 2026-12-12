@@ -716,13 +716,13 @@ const maxEn = () => 80 + S.level * 20;
 const KEY = 'scholars-acre-y4-v1';
 const DV = { u:[0,-1], d:[0,1], l:[-1,0], r:[1,0] };
 const NPCS = [], FX = [];
-let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
+let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, hudT = 0, saveT = 0;
 const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
 const cam = { x:0, y:0 };
 
 /* ---------- Safe Utilities (No nested quote tokens) ---------- */
 function escapeHtml(s) {
-  const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': ''' };
+  const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': '\'' };
   return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
 }
 function shuffle(a) {
@@ -820,7 +820,7 @@ function buildHotbar() {
 }
 function selectSlot(i) {
   if (i < 0 || i > 3) return;
-  S.tool = i;
+  S.tool = (i <= 1 && S.tool === i) ? -1 : i;
   refresh();
 }
 function refresh() {
@@ -905,8 +905,6 @@ function newDay(forced) {
   S.day++; S.min = 360; S.streak = 0; S.rain = Math.random() < .2;
   S.energy = maxEn() * (forced ? .65 : 1);
   if (S.rain) for (const k in S.crops) wet[k] = 1;
-  S.px = (HUBX + .5) * TS; S.py = 68.5 * TS; S.dir = 'd';
-  fade = 1.4;
   save(); refresh();
   toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
 }
@@ -1728,7 +1726,6 @@ function render(t) {
   const a = darkness();
   if (a > 0) { cx.fillStyle = 'rgba(10,18,60,' + a.toFixed(3) + ')'; cx.fillRect(0, 0, vwW, vhW); }
   if (S.rain) { cx.strokeStyle = 'rgba(190,215,255,.5)'; cx.lineWidth = 1; cx.beginPath(); for (let i = 0; i < 110; i++) { const rx = (i * 97 + t * .25) % (vwW + 40), ry = (i * 53 + t * .9) % vhW; cx.moveTo(rx, ry); cx.lineTo(rx - 4, ry + 9); } cx.stroke(); }
-  if (fade > 0) { cx.fillStyle = 'rgba(0,0,0,' + Math.min(1, fade) + ')'; cx.fillRect(0, 0, vwW, vhW); }
 }
 
 /* ---------- Update loop ---------- */
@@ -1755,12 +1752,11 @@ function loop(ts) {
   } else nearB = null;
   if (started) for (const n of NPCS) updateNPC(n, dt);
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t -= dt; f.y -= 22 * dt; if (f.t <= 0) FX.splice(i, 1); }
-  if (fade > 0) fade -= dt * .9;
   const k = 1 - Math.exp(-9 * dt), tx = S.px - vw / Z / 2, ty = S.py - vh / Z / 2;
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
   cam.x = Math.max(0, Math.min(W * TS - vw / Z, cam.x)); cam.y = Math.max(0, Math.min(H * TS - vh / Z, cam.y));
   hudT += dt; if (hudT > .25) { hudT = 0; refresh(); }
-  if (started) { saveT += dt; if (saveT > 15) { saveT = 0; save(); } }
+  if (started) { saveT += dt; if (saveT > 20) { saveT = 0; save(); } }
   render(ts); drawMini(ts);
   requestAnimationFrame(loop);
 }
